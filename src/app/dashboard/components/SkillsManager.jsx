@@ -4,8 +4,20 @@ import { useState, useEffect } from "react";
 import toast from "react-hot-toast";
 import ConfirmModal from "./ConfirmModal";
 
+const SKILL_CATEGORIES = [
+  { category: "Programming Languages", color: "#3b82f6", gradient: "linear-gradient(to right, #3b82f6, #22d3ee)" },
+  { category: "Frontend", color: "#ec4899", gradient: "linear-gradient(to right, #ec4899, #f43f5e)" },
+  { category: "Backend", color: "#10b981", gradient: "linear-gradient(to right, #10b981, #14b8a6)" },
+  { category: "Computer Science", color: "#06b6d4", gradient: "linear-gradient(to right, #06b6d4, #3b82f6)" },
+  { category: "Authentication & Security", color: "#f97316", gradient: "linear-gradient(to right, #f97316, #ef4444)" },
+  { category: "AI & Integration", color: "#a855f7", gradient: "linear-gradient(to right, #a855f7, #8b5cf6)" },
+  { category: "Tools", color: "#6366f1", gradient: "linear-gradient(to right, #6366f1, #3b82f6)" },
+  { category: "Others", color: "var(--cv-vegas-gold)", gradient: "linear-gradient(to right, var(--cv-vegas-gold), #f3a136)" },
+];
+
 export default function SkillsManager({ skills: initialSkills }) {
-  const [skillsData, setSkillsData] = useState(initialSkills || []);
+  const defaultData = SKILL_CATEGORIES.map(cat => ({ ...cat, items: [] }));
+  const [skillsData, setSkillsData] = useState(defaultData);
   const [isEditingSkill, setIsEditingSkill] = useState(false);
   const [currentSkill, setCurrentSkill] = useState(null);
   const [activeCatIndex, setActiveCatIndex] = useState(0);
@@ -19,12 +31,12 @@ export default function SkillsManager({ skills: initialSkills }) {
         if (res.ok) {
           const data = await res.json();
           if (data && data.length > 0) {
-            // Merge DB data with initial static data to preserve colors
-            const mergedData = initialSkills.map(initialCat => {
-              const dbCat = data.find(c => c.category === initialCat.category);
+            // Merge DB data with SKILL_CATEGORIES to preserve colors
+            const mergedData = SKILL_CATEGORIES.map(cat => {
+              const dbCat = data.find(c => c.category === cat.category);
               return {
-                ...initialCat,
-                items: dbCat ? dbCat.items : initialCat.items
+                ...cat,
+                items: dbCat ? dbCat.items : []
               };
             });
             setSkillsData(mergedData);

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Toaster } from "react-hot-toast";
 import DashboardLockScreen from "./DashboardLockScreen";
+import DashboardLoader from "./components/DashboardLoader";
 
 export default function DashboardWrapper({ children, dbData }) {
   const [isAuth, setIsAuth] = useState(false);
@@ -18,7 +19,7 @@ export default function DashboardWrapper({ children, dbData }) {
   }, []);
 
   // Prevent hydration mismatch
-  if (!mounted) return null;
+  if (!mounted) return <DashboardLoader />;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#0f0f0f]">
