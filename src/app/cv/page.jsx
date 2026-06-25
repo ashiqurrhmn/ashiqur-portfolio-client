@@ -22,6 +22,7 @@ import {
 import * as LucideIcons from "lucide-react";
 import { portfolioData } from "@/lib/data";
 import FadeInBox from "@/components/FadeInBox";
+import CvSkeleton from "./components/CvSkeleton";
 
 const serviceIcons = {
   flutter: FlutterIcon,
@@ -34,6 +35,7 @@ export default function CvPage() {
   const [resumeData, setResumeData] = useState({});
   const [skillsData, setSkillsData] = useState(null);
   const [servicesData, setServicesData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -51,6 +53,8 @@ export default function CvPage() {
         if (servicesRes.ok) setServicesData(await servicesRes.json());
       } catch (err) {
         console.error("Failed to fetch CV data", err);
+      } finally {
+        setIsLoading(false);
       }
     };
     fetchData();
@@ -153,6 +157,10 @@ export default function CvPage() {
     }
     setIsResumeModalOpen(false);
   };
+
+  if (isLoading) {
+    return <CvSkeleton />;
+  }
 
   return (
     <main className="cv-page">
