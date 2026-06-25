@@ -2,9 +2,23 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState, useEffect } from "react";
 import { portfolioData } from "@/lib/data";
 
 export default function Footer() {
+  const [name, setName] = useState("Ashiqur Rahman");
+
+  useEffect(() => {
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/personal-info`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.name) {
+          setName(data.name);
+        }
+      })
+      .catch((err) => console.error("Failed to fetch name for footer", err));
+  }, []);
+
   return (
     <footer className="footer-area">
       <div className="max-w-[1170px] mx-auto px-4 sm:px-5">
@@ -19,7 +33,7 @@ export default function Footer() {
             <li><Link href="/contact">Contact</Link></li>
           </ul>
           <p className="copyright">
-            &copy; All rights reserved by <span>{portfolioData.name}</span>
+            &copy; All rights reserved by <span>{name}</span>
           </p>
         </div>
       </div>
