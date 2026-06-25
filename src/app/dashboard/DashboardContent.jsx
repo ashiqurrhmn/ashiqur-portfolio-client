@@ -6,6 +6,7 @@ import ProjectsManager from "./components/ProjectsManager";
 import SkillsManager from "./components/SkillsManager";
 import ResumeManager from "./components/ResumeManager";
 import ServicesManager from "./components/ServicesManager";
+import MessagesManager from "./components/MessagesManager";
 import Sidebar from "./components/Sidebar";
 import { portfolioData } from "../../lib/data";
 
@@ -25,6 +26,7 @@ export default function DashboardContent({ dbData }) {
           {activeTab === "skills" && <SkillsManager skills={portfolioData.cv.skills} />}
           {activeTab === "resume" && <ResumeManager />}
           {activeTab === "services" && <ServicesManager services={portfolioData.cv.services} />}
+          {activeTab === "messages" && <MessagesManager />}
         </div>
       </div>
     </div>

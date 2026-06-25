@@ -1,6 +1,8 @@
 "use client";
+import { createPortal } from "react-dom";
 
 import { useState, useEffect } from "react";
+
 import Link from "next/link";
 import {
   Mail,
@@ -40,9 +42,9 @@ export default function CvPage() {
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/personal-info`),
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/resume`),
           fetch(`${process.env.NEXT_PUBLIC_API_URL}/skills`),
-          fetch(`${process.env.NEXT_PUBLIC_API_URL}/services`)
+          fetch(`${process.env.NEXT_PUBLIC_API_URL}/services`),
         ]);
-        
+
         if (infoRes.ok) setDbData(await infoRes.json());
         if (resumeRes.ok) setResumeData(await resumeRes.json());
         if (skillsRes.ok) setSkillsData(await skillsRes.json());
@@ -59,13 +61,17 @@ export default function CvPage() {
   const email = dbData.email || pData.contact.email;
   const phone = dbData.phone || pData.contact.phone;
   const location = dbData.location || pData.contact.location;
-  
+
   // Format birthday from YYYY-MM-DD to Month DD, YYYY
   let birthday = pData.cv.birthday;
   if (dbData.birthday) {
     const d = new Date(dbData.birthday);
     if (!isNaN(d.getTime())) {
-      birthday = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      birthday = d.toLocaleDateString("en-US", {
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      });
     } else {
       birthday = dbData.birthday; // fallback
     }
@@ -74,19 +80,24 @@ export default function CvPage() {
   const titles = dbData.role ? [dbData.role] : pData.cv.titles;
   const home_image = dbData.home_image || "/profile_pic.jpg";
   const about_short = dbData.description_short;
-  const about = dbData.description_long ? [dbData.description_long] : pData.cv.about;
+  const about = dbData.description_long
+    ? [dbData.description_long]
+    : pData.cv.about;
   const github = dbData.social_github || pData.socials.github;
   const linkedin = dbData.social_linkedin || pData.socials.linkedin;
   const twitter = dbData.social_twitter || pData.socials.twitter;
 
   const education = resumeData.education || pData.cv.education;
   const bootcamp = resumeData.bootcamp || pData.cv.bootcamp;
-  const skills = skillsData && skillsData.length > 0 ? skillsData : pData.cv.skills;
+  const skills =
+    skillsData && skillsData.length > 0 ? skillsData : pData.cv.skills;
   const codingProfiles = resumeData.codingProfiles || pData.cv.codingProfiles;
   const certificates = resumeData.certificates || pData.cv.certificates;
-  const extraCurricular = resumeData.extraCurricular || pData.cv.extraCurricular;
+  const extraCurricular =
+    resumeData.extraCurricular || pData.cv.extraCurricular;
   const languages = resumeData.languages || pData.cv.languages;
-  const services = servicesData && servicesData.length > 0 ? servicesData : pData.cv.services;
+  const services =
+    servicesData && servicesData.length > 0 ? servicesData : pData.cv.services;
 
   const cv = {
     ...pData.cv,
@@ -101,7 +112,7 @@ export default function CvPage() {
     certificates,
     extraCurricular,
     languages,
-    services
+    services,
   };
   const contact = { ...pData.contact, email, phone, location };
   const socials = { ...pData.socials, github, linkedin, twitter };
@@ -112,12 +123,17 @@ export default function CvPage() {
   const [activeTab, setActiveTab] = useState("about");
   const [selectedCertificate, setSelectedCertificate] = useState(null);
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const handleViewResume = () => {
     const dataUrl = resumeData.resume_file;
     if (dataUrl && dataUrl.startsWith("data:")) {
       try {
-        const arr = dataUrl.split(',');
+        const arr = dataUrl.split(",");
         const mime = arr[0].match(/:(.*?);/)[1];
         const bstr = atob(arr[1]);
         let n = bstr.length;
@@ -127,10 +143,10 @@ export default function CvPage() {
         }
         const blob = new Blob([u8arr], { type: mime });
         const url = URL.createObjectURL(blob);
-        window.open(url, '_blank');
+        window.open(url, "_blank");
       } catch (err) {
         console.error("Failed to parse base64 resume", err);
-        window.open(dataUrl, '_blank');
+        window.open(dataUrl, "_blank");
       }
     } else {
       window.open(dataUrl || "/documents/Ashiqur_Resume.pdf", "_blank");
@@ -184,7 +200,6 @@ export default function CvPage() {
               {/* Resume Dropdown Button */}
               <div className="relative mt-6 w-full xl:w-auto flex flex-col items-center">
                 {/* Pulsing Glowing Shadow */}
-                
 
                 <button
                   onClick={() => setIsResumeModalOpen(true)}
@@ -198,6 +213,8 @@ export default function CvPage() {
             <button
               className="info_more-btn"
               onClick={() => setContactsOpen((v) => !v)}
+              aria-expanded={contactsOpen}
+              aria-label={contactsOpen ? "Hide contact details" : "Show contact details"}
             >
               <span>Show Contacts</span>
               <ChevronDown />
@@ -298,7 +315,7 @@ export default function CvPage() {
       <div className="main-content">
         {/* ===== CV Navbar ===== */}
         <FadeInBox delay={0.1}>
-          <nav className="navbar">
+          <nav className="cv-navbar">
             <ul className="navbar-list">
               <li className="navbar-item">
                 <button
@@ -351,7 +368,7 @@ export default function CvPage() {
 
             <section className="about-text">
               {cv.about_short && (
-                <p className="text-xl font-medium text-gray-200 mb-6 leading-relaxed">
+                <p className="text-xl font-medium text-gray-200 mb-6 leading-relaxed text-left">
                   {cv.about_short}
                 </p>
               )}
@@ -361,9 +378,12 @@ export default function CvPage() {
           <FadeInBox delay={0.3}>
             <section className="service">
               <h3 className="h3 service-title">What i&apos;m doing</h3>
-              <ul className="service-list">
+              <ul className="service-list !grid-cols-1">
                 {cv.services.map((s) => {
-                  const Icon = serviceIcons[s.icon] || LucideIcons[s.icon] || ProgrammingIcon;
+                  const Icon =
+                    serviceIcons[s.icon] ||
+                    LucideIcons[s.icon] ||
+                    ProgrammingIcon;
                   return (
                     <li className="service-item" key={s.title}>
                       <div className="service-icon-box">
@@ -371,7 +391,9 @@ export default function CvPage() {
                       </div>
                       <div className="service-content-box">
                         <h4 className="h4 service-item-title">{s.title}</h4>
-                        <p className="service-item-text">{s.text}</p>
+                        <p className="service-item-text text-left">
+                          {s.text}
+                        </p>
                       </div>
                     </li>
                   );
@@ -426,7 +448,11 @@ export default function CvPage() {
                 {cv.bootcamp.map((exp, i) => (
                   <li className="timeline-item" key={i}>
                     <h4 className="h4 timeline-item-title">{exp.role}</h4>
-                    {exp.company && <p className="text-[#00f7ff] font-semibold text-sm mb-1">{exp.company}</p>}
+                    {exp.company && (
+                      <p className="text-[#00f7ff] font-semibold text-sm mb-1">
+                        {exp.company}
+                      </p>
+                    )}
                     <span>{exp.year}</span>
                     <p className="timeline-text">{exp.details}</p>
                   </li>
@@ -455,33 +481,35 @@ export default function CvPage() {
 
                     {/* Skills Grid */}
                     <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
-                      {[...skillGroup.items].sort((a, b) => b.value - a.value).map((item, i) => (
-                        <li className="!mb-0 group" key={item.name}>
-                          <div className="flex items-center justify-between mb-3">
-                            <h5 className="text-gray-300 text-[15px] font-medium transition-colors duration-300 group-hover:text-white">
-                              {item.name}
-                            </h5>
-                            <data
-                              className="text-[var(--cv-vegas-gold)]/90 text-sm font-semibold tracking-wide transition-colors duration-300 group-hover:text-[var(--cv-vegas-gold)]"
-                              value={item.value}
-                            >
-                              {item.value}%
-                            </data>
-                          </div>
-                          <div className="w-full bg-black/40 rounded-full h-[6px] shadow-inner relative border border-white/5 overflow-hidden">
-                            <div
-                              className="h-full rounded-full relative transition-all duration-1000 ease-out"
-                              style={{
-                                width: `${item.value}%`,
-                                background: `linear-gradient(90deg, rgba(255,255,255,0.05) 0%, var(--cv-vegas-gold) 100%)`,
-                                boxShadow: `0 0 10px var(--cv-vegas-gold)`,
-                              }}
-                            >
-                              <div className="absolute right-0 top-0 bottom-0 w-6 bg-white/40 rounded-full blur-[2px]"></div>
+                      {[...skillGroup.items]
+                        .sort((a, b) => b.value - a.value)
+                        .map((item, i) => (
+                          <li className="!mb-0 group" key={item.name}>
+                            <div className="flex items-center justify-between mb-3">
+                              <h5 className="text-gray-300 text-[15px] font-medium transition-colors duration-300 group-hover:text-white">
+                                {item.name}
+                              </h5>
+                              <data
+                                className="text-[var(--cv-vegas-gold)]/90 text-sm font-semibold tracking-wide transition-colors duration-300 group-hover:text-[var(--cv-vegas-gold)]"
+                                value={item.value}
+                              >
+                                {item.value}%
+                              </data>
                             </div>
-                          </div>
-                        </li>
-                      ))}
+                            <div className="w-full bg-black/40 rounded-full h-[6px] shadow-inner relative border border-white/5 overflow-hidden">
+                              <div
+                                className="h-full rounded-full relative transition-all duration-1000 ease-out"
+                                style={{
+                                  width: `${item.value}%`,
+                                  background: `linear-gradient(90deg, rgba(255,255,255,0.05) 0%, var(--cv-vegas-gold) 100%)`,
+                                  boxShadow: `0 0 10px var(--cv-vegas-gold)`,
+                                }}
+                              >
+                                <div className="absolute right-0 top-0 bottom-0 w-6 bg-white/40 rounded-full blur-[2px]"></div>
+                              </div>
+                            </div>
+                          </li>
+                        ))}
                     </ul>
                   </div>
                 ))}
@@ -546,7 +574,14 @@ export default function CvPage() {
                           alt={cert.title}
                         />
                         <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          <button className="bg-[var(--cv-vegas-gold)] text-white px-6 py-2 rounded-full font-semibold tracking-wide shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedCertificate(cert.image);
+                            }}
+                            className="bg-gradient-to-r from-[#00f7ff]/20 to-blue-500/10 border border-[#00f7ff]/40 text-[#00f7ff] px-6 py-2 rounded-full font-semibold tracking-wide shadow-[inset_0_0_20px_rgba(0,247,255,0.1)] backdrop-blur-sm transform translate-y-4 group-hover:translate-y-0 transition-all duration-300"
+                          >
                             View
                           </button>
                         </div>
@@ -652,69 +687,113 @@ export default function CvPage() {
       </div>
 
       {/* CERTIFICATE MODAL */}
-      {selectedCertificate && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8">
+      {mounted &&
+        selectedCertificate &&
+        createPortal(
           <div
-            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-            onClick={() => setSelectedCertificate(null)}
-          ></div>
-          <div className="relative bg-[#1a1a1c] border border-white/10 p-2 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-300">
-            <img
-              src={selectedCertificate}
-              alt="Certificate"
-              className="w-auto max-w-full max-h-[85vh] object-contain rounded-xl shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-white/10"
-              onClick={(e) => e.stopPropagation()}
-            />
-          </div>
-        </div>
-      )}
-
+            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-8"
+            style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0 }}
+          >
+            <div
+              className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity"
+              onClick={() => setSelectedCertificate(null)}
+            ></div>
+            <div className="relative bg-[#0a0a0b]/95 border border-[#00f7ff]/20 p-2 rounded-3xl max-w-5xl w-auto max-h-[90vh] flex flex-col shadow-[0_0_50px_rgba(0,247,255,0.1)] opacity-100 scale-100 transform transition-all">
+              <button
+                onClick={() => setSelectedCertificate(null)}
+                className="absolute -top-4 -right-4 bg-[#111113] border border-[#00f7ff]/30 text-gray-400 hover:text-[#00f7ff] p-2.5 rounded-full hover:rotate-90 transition-all duration-300 shadow-lg z-50 hover:shadow-[0_0_15px_rgba(0,247,255,0.2)]"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M6 18L18 6M6 6l12 12"
+                  ></path>
+                </svg>
+              </button>
+              <img
+                src={selectedCertificate}
+                alt="Certificate"
+                className="w-auto max-w-full max-h-[85vh] object-contain rounded-2xl"
+                onClick={(e) => e.stopPropagation()}
+              />
+            </div>
+          </div>,
+          document.body,
+        )}
 
       {/* RESUME OPTIONS MODAL */}
-      {isResumeModalOpen && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+      {mounted &&
+        isResumeModalOpen &&
+        createPortal(
           <div
-            className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
-            onClick={() => setIsResumeModalOpen(false)}
-          ></div>
-          <div className="relative bg-[#1a1a1c] border border-white/10 rounded-2xl max-w-md w-full shadow-2xl animate-in zoom-in-95 duration-300 p-8 flex flex-col items-center text-center">
-            <button
+            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-8"
+            style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0 }}
+          >
+            <div
+              className="absolute inset-0 bg-black/80 backdrop-blur-md transition-opacity"
               onClick={() => setIsResumeModalOpen(false)}
-              className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors"
-            >
-              <X size={24} />
-            </button>
-            
-            <div className="w-16 h-16 rounded-full bg-[#00f7ff]/10 flex items-center justify-center mb-6">
-              <Briefcase size={32} className="text-[#00f7ff]" />
-            </div>
-            
-            <h3 className="text-2xl font-bold text-white mb-2">Resume Options</h3>
-            <p className="text-gray-400 mb-8 text-sm">Choose how you would like to view my resume.</p>
-            
-            <div className="flex flex-col gap-4 w-full mt-4">
+            ></div>
+            <div className="bg-[#0a0a0b]/95 border border-[#00f7ff]/20 rounded-3xl w-full max-w-sm p-6 shadow-[0_0_50px_rgba(0,247,255,0.1)] relative transform transition-all scale-100 opacity-100 flex flex-col items-center text-center">
+              {/* Glowing accent at the top */}
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-1 bg-gradient-to-r from-transparent via-[#00f7ff] to-transparent opacity-50 rounded-full"></div>
+
               <button
-                onClick={handleViewResume}
-                className="w-full py-4 px-6 rounded-[16px] flex items-center relative text-gray-300 font-bold hover:text-white transition-colors"
-                style={{ backgroundColor: "#1E1E1F" }}
-              >
-                <Eye size={20} className="absolute left-6" />
-                <span className="flex-1 text-center">View Resume</span>
-              </button>
-              
-              <a
-                href={resumeData.resume_file || "/documents/Ashiqur_Resume.pdf"}
-                download={resumeData.resume_filename || "Ashiqur_Resume.pdf"}
-                className="w-full py-4 px-6 rounded-[16px] bg-[#00f7ff] text-[#0f0f0f] font-bold hover:shadow-[0_0_25px_rgba(0,247,255,0.3)] transition-all flex items-center relative"
                 onClick={() => setIsResumeModalOpen(false)}
+                className="absolute top-4 right-4 text-gray-500 hover:text-white hover:rotate-90 transition-all duration-300"
               >
-                <Download size={20} className="absolute left-6" />
-                <span className="flex-1 text-center">Download Resume</span>
-              </a>
+                <X size={20} />
+              </button>
+
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#00f7ff]/20 to-blue-500/10 border border-[#00f7ff]/20 flex items-center justify-center mb-4 shadow-[inset_0_0_15px_rgba(0,247,255,0.1)]">
+                <Briefcase size={22} className="text-[#00f7ff]" />
+              </div>
+
+              <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 mb-2">
+                Resume Options
+              </h3>
+              <p className="text-gray-400 mb-6 text-sm">
+                Choose how you would like to view my resume.
+              </p>
+
+              <div className="flex flex-col gap-3 w-full">
+                <button
+                  onClick={handleViewResume}
+                  className="w-full flex items-center gap-3 bg-[#111113] hover:bg-[#1a1a1c] border border-white/5 hover:border-white/20 rounded-xl py-3 px-4 transition-all duration-300 group"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-[var(--cv-vegas-gold)]/10 border border-[var(--cv-vegas-gold)]/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <Eye size={18} className="text-[var(--cv-vegas-gold)]" />
+                  </div>
+                  <span className="flex-1 text-center font-medium text-gray-300 group-hover:text-white text-sm">
+                    View Resume
+                  </span>
+                </button>
+
+                <a
+                  href={
+                    resumeData.resume_file || "/documents/Ashiqur_Resume.pdf"
+                  }
+                  download="Ashiqur_Resume.pdf"
+                  onClick={() => setIsResumeModalOpen(false)}
+                  className="w-full flex items-center gap-3 bg-gradient-to-r from-[#00f7ff]/20 to-blue-500/10 border border-[#00f7ff]/40 text-[#00f7ff] rounded-xl py-3 px-4 hover:from-[#00f7ff]/30 hover:to-blue-500/20 transition-all shadow-[inset_0_0_20px_rgba(0,247,255,0.1)] hover:shadow-[0_0_20px_rgba(0,247,255,0.2)] transform hover:-translate-y-1 group font-bold text-sm"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-[#00f7ff]/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <Download size={18} />
+                  </div>
+                  <span className="flex-1 text-center">Download Resume</span>
+                </a>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </main>
   );
 }

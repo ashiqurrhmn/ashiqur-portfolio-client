@@ -8,7 +8,7 @@ const poppins = Poppins({
 });
 
 export const metadata = {
-  title: "CV — Md. Ashiqur Rahman",
+  title: "Resume — Md. Ashiqur Rahman",
   description: "Resume & CV of Md. Ashiqur Rahman",
 };
 

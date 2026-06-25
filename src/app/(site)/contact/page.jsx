@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { portfolioData } from "@/lib/data";
 import FadeInBox from "@/components/FadeInBox";
+import ContactForm from "./ContactForm";
 
 export default async function Contact() {
   let dbData = {};
@@ -97,25 +98,7 @@ export default async function Contact() {
                 style={{ zIndex: 2 }}
               />
               <h1 className="text-3xl md:text-[44px] text-white mb-6 md:mb-[30px] font-medium leading-tight">Let&apos;s work <span className="text-[var(--primary)]">together.</span></h1>
-              <form>
-                <div className="input-group">
-                  <input type="text" name="full-name" placeholder="Name *" />
-                </div>
-                <div className="input-group">
-                  <input type="email" name="email" placeholder="Email *" />
-                </div>
-                <div className="input-group">
-                  <input type="text" name="subject" placeholder="Your Subject *" />
-                </div>
-                <div className="input-group">
-                  <textarea name="message" placeholder="Your Message *"></textarea>
-                </div>
-                <div className="input-group">
-                  <button className="theme-btn" type="submit">
-                    Send Message
-                  </button>
-                </div>
-              </form>
+              <ContactForm />
             </div>
           </FadeInBox>
         </div>

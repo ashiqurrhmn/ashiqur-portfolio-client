@@ -8,8 +8,12 @@ export default async function Home() {
   let dbProjects = [];
   try {
     const [infoRes, projectsRes] = await Promise.all([
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/personal-info`, { cache: 'no-store' }),
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/projects`, { cache: 'no-store' })
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/personal-info`, {
+        cache: "no-store",
+      }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/projects`, {
+        cache: "no-store",
+      }),
     ]);
     if (infoRes.ok) {
       dbData = await infoRes.json();
@@ -21,7 +25,8 @@ export default async function Home() {
     console.error("Failed to fetch data for home page:", error);
   }
 
-  const sourceProjects = dbProjects.length > 0 ? dbProjects : portfolioData.featuredProjects;
+  const sourceProjects =
+    dbProjects.length > 0 ? dbProjects : portfolioData.featuredProjects;
   const marqueeProjects = [...sourceProjects]
     .sort((a, b) => {
       const serialA = a.serial ? parseInt(a.serial) : Infinity;
@@ -55,13 +60,14 @@ export default async function Home() {
                 />
               </div>
               <div className="infos">
-                <h1 
+                <h1
                   style={{
-                    background: "linear-gradient(135deg, #f3f4f6 0%, #9ca3af 50%, #4b5563 100%)",
+                    background:
+                      "linear-gradient(135deg, #f3f4f6 0%, #9ca3af 50%, #4b5563 100%)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     backgroundClip: "text",
-                    color: "transparent"
+                    color: "transparent",
                   }}
                   className="pb-1"
                 >
@@ -102,7 +108,10 @@ export default async function Home() {
                             height={12}
                             className="inline-block mx-1"
                           />
-                          <span className="font-bold">{p.title}</span> - <span className="text-sm font-light text-white/70 ml-1">{p.summary}</span>
+                          <span className="font-bold">{p.title}</span> -{" "}
+                          <span className="text-sm font-light text-white/70 ml-1">
+                            {p.summary}
+                          </span>
                         </span>
                       ))}
                       <Image
@@ -138,7 +147,10 @@ export default async function Home() {
                       className="sign-img"
                       width={100}
                       height={80}
-                      style={{ display: "block", margin: "auto auto 16px auto" }}
+                      style={{
+                        display: "block",
+                        margin: "auto auto 16px auto",
+                      }}
                     />
                     <div className="flex items-center justify-between">
                       <div className="infos">
@@ -173,7 +185,10 @@ export default async function Home() {
                       alt="My Works"
                       width={300}
                       height={200}
-                      style={{ display: "block", margin: "auto auto 16px auto" }}
+                      style={{
+                        display: "block",
+                        margin: "auto auto 16px auto",
+                      }}
                     />
                     <div className="flex items-center justify-between">
                       <div className="infos">
@@ -212,14 +227,18 @@ export default async function Home() {
               />
               <div className="clients flex items-start gap-6 justify-center">
                 <div className="client-item">
-                  <h1>{dbData.experienceYears || portfolioData.experienceYears}</h1>
+                  <h1>
+                    {dbData.experienceYears || portfolioData.experienceYears}
+                  </h1>
                   <p>
                     Years <br />
                     Experience
                   </p>
                 </div>
                 <div className="client-item">
-                  <h1>{dbData.clientsWorldwide || portfolioData.clientsWorldwide}</h1>
+                  <h1>
+                    {dbData.clientsWorldwide || portfolioData.clientsWorldwide}
+                  </h1>
                   <p>
                     CLIENTS <br />
                     WORLDWIDE
