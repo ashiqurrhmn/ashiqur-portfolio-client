@@ -72,7 +72,7 @@ export default async function Works() {
   });
 
   return (
-    <section className="projects-area" style={{ paddingTop: "65px" }}>
+    <section className="projects-area">
       <WorksGrid projectsList={projectsList} />
     </section>
   );

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export default function Sidebar({ activeTab, setActiveTab, dbData }) {
+export default function Sidebar({ activeTab, setActiveTab, dbData, onClose }) {
   const tabs = [
     { 
       id: "personal", 
@@ -36,7 +36,18 @@ export default function Sidebar({ activeTab, setActiveTab, dbData }) {
   ];
 
   return (
-    <div className="w-full md:w-64 bg-[#0a0a0b] border-r border-white/5 flex flex-col h-full overflow-y-auto">
+    <div className="w-[280px] md:w-64 bg-[#0a0a0b] border-r border-white/5 flex flex-col h-full overflow-y-auto relative shadow-2xl md:shadow-none">
+      
+      {/* Mobile Close Button */}
+      {onClose && (
+        <button 
+          onClick={onClose} 
+          className="md:hidden absolute top-4 right-4 text-gray-500 hover:text-white bg-black/20 p-2 rounded-full transition-colors"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      )}
+
       <div className="p-6 border-b border-white/5 flex flex-col items-center gap-3">
         <div className="relative w-20 h-20 rounded-full overflow-hidden border-[3px] border-[#00f7ff]/50 shadow-[0_0_20px_rgba(0,247,255,0.15)] mt-4">
           <Image src={dbData?.home_image || "/images/me.jpeg"} alt={dbData?.name || "Ashiqur Rahman"} fill className="object-cover" />

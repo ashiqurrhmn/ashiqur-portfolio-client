@@ -314,7 +314,7 @@ export default function CvPage() {
       {/* ============ MAIN CONTENT ============ */}
       <div className="main-content">
         {/* ===== CV Navbar ===== */}
-        <FadeInBox delay={0.1}>
+        <FadeInBox delay={0.1} className="relative z-10">
           <nav className="cv-navbar">
             <ul className="navbar-list">
               <li className="navbar-item">
@@ -386,12 +386,12 @@ export default function CvPage() {
                     ProgrammingIcon;
                   return (
                     <li className="service-item" key={s.title}>
-                      <div className="service-icon-box">
+                      <div className="service-icon-box flex justify-center md:justify-start">
                         <Icon size={34} className="text-[#00f7ff]" />
                       </div>
-                      <div className="service-content-box">
-                        <h4 className="h4 service-item-title">{s.title}</h4>
-                        <p className="service-item-text text-left">
+                      <div className="service-content-box text-center md:text-left">
+                        <h4 className="h4 service-item-title text-center md:text-left">{s.title}</h4>
+                        <p className="service-item-text text-center md:text-left">
                           {s.text}
                         </p>
                       </div>

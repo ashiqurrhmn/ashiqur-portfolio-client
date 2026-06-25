@@ -703,7 +703,13 @@
 }
 
 .contact-details li + li {
-  margin-top: 70px;
+  margin-top: 30px;
+}
+
+@media (min-width: 768px) {
+  .contact-details li + li {
+    margin-top: 70px;
+  }
 }
 
 .contact-details .icon-box {
@@ -1376,14 +1382,44 @@ main.cv-page {
 }
 .cv-page article.active {
   display: block;
-  animation: cv-fade 0.5s ease backwards;
+  animation: cv-depth-pop 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: center top;
+  will-change: transform, opacity, filter, box-shadow;
 }
-@keyframes cv-fade {
+@keyframes cv-depth-pop {
   0% {
     opacity: 0;
+    transform: perspective(1200px) translateY(28px) scale(0.92) rotateX(7deg);
+    filter: blur(12px);
+    box-shadow: 0 0 0 hsla(184, 100%, 50%, 0);
+  }
+  62% {
+    opacity: 1;
+    transform: perspective(1200px) translateY(-2px) scale(1.012) rotateX(0deg);
+    filter: blur(0);
+    box-shadow: 0 24px 70px hsla(184, 100%, 50%, 0.08);
   }
   100% {
     opacity: 1;
+    transform: perspective(1200px) translateY(0) scale(1) rotateX(0deg);
+    filter: blur(0);
+    box-shadow: var(--cv-shadow-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-page article.active {
+    animation: cv-fade-in 0.2s ease both;
+    will-change: opacity;
+  }
+
+  @keyframes cv-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
 

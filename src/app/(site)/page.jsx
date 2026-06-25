@@ -129,9 +129,9 @@ export default async function Home() {
 
             {/* Credentials & Projects Row */}
             <FadeInBox delay={0.3}>
-              <div className="gx-row flex gap-6">
+              <div className="flex gap-4 md:gap-6">
                 {/* Credentials */}
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <div className="about-crenditials-box info-box shadow-box h-full">
                     <Link className="overlay-link" href="/cv" />
                     <Image
@@ -170,7 +170,7 @@ export default async function Home() {
                 </div>
 
                 {/* Projects */}
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <div className="about-project-box info-box shadow-box h-full">
                     <Link className="overlay-link" href="/works" />
                     <Image
@@ -213,11 +213,11 @@ export default async function Home() {
       </div>
 
       {/* Bottom Row: Stats + Contact */}
-      <div className="row flex flex-col md:flex-row gap-6 mt-6">
+      <div className="flex gap-4 md:gap-6 mt-6">
         {/* Stats */}
-        <div className="w-full md:w-1/2">
+        <div className="hidden md:block flex-1 min-w-0">
           <FadeInBox delay={0.1}>
-            <div className="about-client-box info-box shadow-box">
+            <div className="about-client-box info-box shadow-box h-full flex flex-col justify-center">
               <Image
                 src="/images/bg1.png"
                 alt="BG"
@@ -225,13 +225,13 @@ export default async function Home() {
                 width={600}
                 height={400}
               />
-              <div className="clients flex items-start gap-6 justify-center">
+              <div className="clients flex flex-col lg:flex-row items-center lg:items-start gap-4 md:gap-6 justify-center text-center lg:text-left">
                 <div className="client-item">
                   <h1>
                     {dbData.experienceYears || portfolioData.experienceYears}
                   </h1>
-                  <p>
-                    Years <br />
+                  <p className="text-[10px] sm:text-xs md:text-sm">
+                    Years <br className="hidden lg:block" />
                     Experience
                   </p>
                 </div>
@@ -239,15 +239,15 @@ export default async function Home() {
                   <h1>
                     {dbData.clientsWorldwide || portfolioData.clientsWorldwide}
                   </h1>
-                  <p>
-                    CLIENTS <br />
+                  <p className="text-[10px] sm:text-xs md:text-sm">
+                    CLIENTS <br className="hidden lg:block" />
                     WORLDWIDE
                   </p>
                 </div>
                 <div className="client-item">
                   <h1>{dbData.totalProjects || portfolioData.totalProjects}</h1>
-                  <p>
-                    Total <br />
+                  <p className="text-[10px] sm:text-xs md:text-sm">
+                    Total <br className="hidden lg:block" />
                     Projects
                   </p>
                 </div>
@@ -257,9 +257,9 @@ export default async function Home() {
         </div>
 
         {/* Let's Work Together */}
-        <div className="w-full md:w-1/2">
+        <div className="flex-1 min-w-0">
           <FadeInBox delay={0.2}>
-            <div className="about-contact-box info-box shadow-box">
+            <div className="about-contact-box info-box shadow-box h-full flex flex-col justify-between">
               <Link className="overlay-link" href="/contact" />
               <Image
                 src="/images/bg1.png"

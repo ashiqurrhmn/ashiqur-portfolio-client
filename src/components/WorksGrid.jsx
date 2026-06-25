@@ -156,129 +156,171 @@ export default function WorksGrid({ projectsList }) {
           </button>
         </div>
       ) : (
-        <div className="flex flex-col md:flex-row gap-6">
-          {/* Left Column */}
-          <div className="w-full md:w-1/3 flex flex-col gap-6">
-            {leftProjects.map((project, index) => {
-              const slug = project.slug || project.id || index;
-              return (
-                <div key={slug}>
-                  <FadeInBox delay={0.1 + index * 0.1}>
-                    <div className="project-item shadow-box group relative overflow-hidden">
-                      <Link
-                        className="overlay-link z-30"
-                        href={`/works/${slug}`}
-                      />
-                      <Image
-                        src="/images/bg1.png"
-                        alt="BG"
-                        className="bg-img"
-                        width={600}
-                        height={400}
-                      />
-                      <div className="project-img relative overflow-hidden">
+        <>
+          {/* Mobile Section Heading */}
+          <div className="block md:hidden mb-2 md:mb-6">
+            <FadeInBox delay={0.1}>
+              <h1 className="section-heading text-xl sm:text-4xl text-center flex justify-center items-center">
+                <Image
+                  src="/images/star-2.png"
+                  alt="Star"
+                  width={20}
+                  height={20}
+                  className="w-5 h-5 sm:w-[25px] sm:h-[25px]"
+                />
+                <span
+                  style={{
+                    background:
+                      "linear-gradient(135deg, #f3f4f6 0%, #9ca3af 50%, #4b5563 100%)",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                    backgroundClip: "text",
+                    color: "transparent",
+                    display: "inline-block",
+                  }}
+                  className="mx-2"
+                >
+                  My Projects
+                </span>
+                <Image
+                  src="/images/star-2.png"
+                  alt="Star"
+                  width={20}
+                  height={20}
+                  className="w-5 h-5 sm:w-[25px] sm:h-[25px]"
+                />
+              </h1>
+            </FadeInBox>
+          </div>
+
+          <div className="flex flex-col md:flex-row gap-4 md:gap-6">
+            {/* Left Column */}
+            <div className="w-full md:w-1/3 grid grid-cols-2 md:flex md:flex-col gap-4 md:gap-6">
+              {leftProjects.map((project, index) => {
+                const slug = project.slug || project.id || index;
+                return (
+                  <div key={slug} className="min-w-0">
+                    <FadeInBox delay={0.1 + index * 0.1}>
+                      <div className="project-item shadow-box group relative overflow-hidden h-full">
+                        <Link
+                          className="overlay-link z-30"
+                          href={`/works/${slug}`}
+                        />
                         <Image
-                          className="main-img transition-transform duration-500 group-hover:scale-105"
-                          src={
-                            project.image ||
-                            project.photo ||
-                            "/images/projects/project-1/project-banner-1.jpg"
-                          }
-                          alt={project.title}
+                          src="/images/bg1.png"
+                          alt="BG"
+                          className="bg-img"
                           width={600}
                           height={400}
                         />
-                        <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
-                          <span className="bg-gradient-to-r from-[#00f7ff]/20 to-blue-500/10 border border-[#00f7ff]/40 text-[#00f7ff] px-6 py-2 rounded-full font-semibold tracking-wide shadow-[inset_0_0_20px_rgba(0,247,255,0.1)] backdrop-blur-sm transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
-                            View
+                        <div className="project-img relative overflow-hidden">
+                          <Image
+                            className="main-img transition-transform duration-500 group-hover:scale-105"
+                            src={
+                              project.image ||
+                              project.photo ||
+                              "/images/projects/project-1/project-banner-1.jpg"
+                            }
+                            alt={project.title}
+                            width={600}
+                            height={400}
+                          />
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
+                            <span className="bg-gradient-to-r from-[#00f7ff]/20 to-blue-500/10 border border-[#00f7ff]/40 text-[#00f7ff] px-6 py-2 rounded-full font-semibold tracking-wide shadow-[inset_0_0_20px_rgba(0,247,255,0.1)] backdrop-blur-sm transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 text-xs sm:text-base">
+                              View
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div className="project-info">
+                            <h1 className="text-sm sm:text-2xl">{project.title}</h1>
+                            <p className="mt-2 text-gray-400 text-xs sm:text-base line-clamp-2">
+                              {project.summary || project.description}
+                            </p>
+                            <div className="flex flex-wrap gap-1 sm:gap-2 mt-3 relative z-20 flex">
+                              {(typeof (project.technologies || project.tags) ===
+                              "string"
+                                ? (project.technologies || project.tags)
+                                    .split(",")
+                                    .map((t) => t.trim())
+                                : project.technologies || project.tags || []
+                              )
+                                .slice(0, 4)
+                                .map((tech) => (
+                                  <span
+                                    key={tech}
+                                    className="bg-[#1a1a1a] text-gray-300 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium border border-white/5"
+                                  >
+                                    {tech}
+                                  </span>
+                                ))}
+                            </div>
+                          </div>
+                          <span className="project-btn scale-75 sm:scale-100 hidden sm:block">
+                            <Image
+                              src="/images/icon.svg"
+                              alt="Button"
+                              width={40}
+                              height={40}
+                            />
                           </span>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between">
-                        <div className="project-info">
-                          <h1>{project.title}</h1>
-                          <p className="mt-2 text-gray-400">
-                            {project.summary || project.description}
-                          </p>
-                          <div className="flex flex-wrap gap-2 mt-3 relative z-20">
-                            {(typeof (project.technologies || project.tags) ===
-                            "string"
-                              ? (project.technologies || project.tags)
-                                  .split(",")
-                                  .map((t) => t.trim())
-                              : project.technologies || project.tags || []
-                            )
-                              .slice(0, 4)
-                              .map((tech) => (
-                                <span
-                                  key={tech}
-                                  className="bg-[#1a1a1a] text-gray-300 px-3 py-1 rounded-full text-xs font-medium border border-white/5"
-                                >
-                                  {tech}
-                                </span>
-                              ))}
-                          </div>
-                        </div>
-                        <span className="project-btn">
-                          <Image
-                            src="/images/icon.svg"
-                            alt="Button"
-                            width={40}
-                            height={40}
-                          />
-                        </span>
-                      </div>
-                    </div>
+                    </FadeInBox>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Right Column */}
+            {rightProjects.length > 0 && (
+              <div className="w-full md:w-2/3">
+                {/* Desktop Section Heading */}
+                <div className="hidden md:block">
+                  <FadeInBox delay={0.1}>
+                    <h1 className="section-heading mb-10 text-xl sm:text-4xl text-center md:text-left flex justify-center md:justify-start items-center">
+                      <Image
+                        src="/images/star-2.png"
+                        alt="Star"
+                        width={20}
+                        height={20}
+                        className="w-5 h-5 sm:w-[25px] sm:h-[25px]"
+                      />
+                      <span
+                        style={{
+                          background:
+                            "linear-gradient(135deg, #f3f4f6 0%, #9ca3af 50%, #4b5563 100%)",
+                          WebkitBackgroundClip: "text",
+                          WebkitTextFillColor: "transparent",
+                          backgroundClip: "text",
+                          color: "transparent",
+                          display: "inline-block",
+                          paddingTop: "20px",
+                          paddingBottom: "20px",
+                        }}
+                        className="mx-2"
+                      >
+                        My Projects
+                      </span>
+                      <Image
+                        src="/images/star-2.png"
+                        alt="Star"
+                        width={20}
+                        height={20}
+                        className="w-5 h-5 sm:w-[25px] sm:h-[25px]"
+                      />
+                    </h1>
                   </FadeInBox>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Right Column */}
-          {rightProjects.length > 0 && (
-            <div className="w-full md:w-2/3">
-              {/* Section Heading */}
-              <FadeInBox delay={0.1}>
-                <h1 className="section-heading mb-10">
-                  <Image
-                    src="/images/star-2.png"
-                    alt="Star"
-                    width={25}
-                    height={25}
-                  />
-                  <span
-                    style={{
-                      background:
-                        "linear-gradient(135deg, #f3f4f6 0%, #9ca3af 50%, #4b5563 100%)",
-                      WebkitBackgroundClip: "text",
-                      WebkitTextFillColor: "transparent",
-                      backgroundClip: "text",
-                      color: "transparent",
-                      display: "inline-block",
-                      paddingTop: "20px",
-                      paddingBottom: "20px",
-                    }}
-                  >
-                    My Projects
-                  </span>
-                  <Image
-                    src="/images/star-2.png"
-                    alt="Star"
-                    width={25}
-                    height={25}
-                  />
-                </h1>
-              </FadeInBox>
 
               {/* Pair rows */}
-              <div className="columns-1 sm:columns-2 gap-6">
+              <div className="columns-2 gap-4 sm:gap-6">
                 {rightProjects.map((project, index) => {
                   const slug = project.slug || project.id || `right-${index}`;
                   return (
-                    <div key={slug} className="break-inside-avoid mb-6">
+                    <div key={slug} className="break-inside-avoid mb-4 md:mb-6">
                       <FadeInBox delay={0.2 + index * 0.1}>
-                        <div className="project-item shadow-box group relative overflow-hidden">
+                        <div className="project-item shadow-box group relative overflow-hidden h-full">
                           <Link
                             className="overlay-link z-30"
                             href={`/works/${slug}`}
@@ -303,18 +345,18 @@ export default function WorksGrid({ projectsList }) {
                               height={400}
                             />
                             <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20">
-                              <span className="bg-gradient-to-r from-[#00f7ff]/20 to-blue-500/10 border border-[#00f7ff]/40 text-[#00f7ff] px-6 py-2 rounded-full font-semibold tracking-wide shadow-[inset_0_0_20px_rgba(0,247,255,0.1)] backdrop-blur-sm transform translate-y-4 group-hover:translate-y-0 transition-all duration-300">
+                              <span className="bg-gradient-to-r from-[#00f7ff]/20 to-blue-500/10 border border-[#00f7ff]/40 text-[#00f7ff] px-6 py-2 rounded-full font-semibold tracking-wide shadow-[inset_0_0_20px_rgba(0,247,255,0.1)] backdrop-blur-sm transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 text-xs sm:text-base">
                                 View
                               </span>
                             </div>
                           </div>
                           <div className="flex items-center justify-between">
                             <div className="project-info">
-                              <h1>{project.title}</h1>
-                              <p className="mt-2 text-gray-400">
+                              <h1 className="text-sm sm:text-2xl">{project.title}</h1>
+                              <p className="mt-2 text-gray-400 text-xs sm:text-base line-clamp-2">
                                 {project.summary || project.description}
                               </p>
-                              <div className="flex flex-wrap gap-2 mt-3 relative z-20">
+                              <div className="flex flex-wrap gap-1 sm:gap-2 mt-3 relative z-20 flex">
                                 {(typeof (project.technologies || project.tags) ===
                                 "string"
                                   ? (project.technologies || project.tags)
@@ -326,14 +368,14 @@ export default function WorksGrid({ projectsList }) {
                                   .map((tech) => (
                                     <span
                                       key={tech}
-                                      className="bg-[#1a1a1a] text-gray-300 px-3 py-1 rounded-full text-xs font-medium border border-white/5"
+                                      className="bg-[#1a1a1a] text-gray-300 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-medium border border-white/5"
                                     >
                                       {tech}
                                     </span>
                                   ))}
                               </div>
                             </div>
-                            <span className="project-btn">
+                            <span className="project-btn scale-75 sm:scale-100 hidden sm:block">
                               <Image
                                 src="/images/icon.svg"
                                 alt="Button"
@@ -351,6 +393,7 @@ export default function WorksGrid({ projectsList }) {
             </div>
           )}
         </div>
+        </>
       )}
     </div>
   );
