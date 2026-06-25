@@ -5,14 +5,30 @@ import FadeInBox from "@/components/FadeInBox";
 
 export default async function Home() {
   let dbData = {};
+  let dbProjects = [];
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/personal-info`, { cache: 'no-store' });
-    if (res.ok) {
-      dbData = await res.json();
+    const [infoRes, projectsRes] = await Promise.all([
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/personal-info`, { cache: 'no-store' }),
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/projects`, { cache: 'no-store' })
+    ]);
+    if (infoRes.ok) {
+      dbData = await infoRes.json();
+    }
+    if (projectsRes.ok) {
+      dbProjects = await projectsRes.json();
     }
   } catch (error) {
     console.error("Failed to fetch data for home page:", error);
   }
+
+  const sourceProjects = dbProjects.length > 0 ? dbProjects : portfolioData.featuredProjects;
+  const marqueeProjects = [...sourceProjects]
+    .sort((a, b) => {
+      const serialA = a.serial ? parseInt(a.serial) : Infinity;
+      const serialB = b.serial ? parseInt(b.serial) : Infinity;
+      return serialA - serialB;
+    })
+    .slice(0, 5);
 
   return (
     <section className="about-area" style={{ paddingTop: "80px" }}>
@@ -77,7 +93,7 @@ export default async function Home() {
                   <div>
                     <span>
                       LATEST WORK AND <b>FEATURED</b>
-                      {portfolioData.featuredProjects.map((p, i) => (
+                      {marqueeProjects.map((p, i) => (
                         <span key={i}>
                           <Image
                             src="/images/star1.svg"
@@ -86,7 +102,7 @@ export default async function Home() {
                             height={12}
                             className="inline-block mx-1"
                           />
-                          {p.title} <b> {p.type}</b>
+                          <span className="font-bold">{p.title}</span> - <span className="text-sm font-light text-white/70 ml-1">{p.summary}</span>
                         </span>
                       ))}
                       <Image
