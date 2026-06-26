@@ -29,8 +29,8 @@ export default async function Home() {
     dbProjects.length > 0 ? dbProjects : portfolioData.featuredProjects;
   const marqueeProjects = [...sourceProjects]
     .sort((a, b) => {
-      const serialA = a.serial ? parseInt(a.serial) : Infinity;
-      const serialB = b.serial ? parseInt(b.serial) : Infinity;
+      const serialA = a.serial ? parseInt(a.serial) : 0;
+      const serialB = b.serial ? parseInt(b.serial) : 0;
       return serialA - serialB;
     })
     .slice(0, 5);

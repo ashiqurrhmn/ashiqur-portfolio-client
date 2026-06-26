@@ -66,8 +66,8 @@ export default async function Works() {
   let projectsList =
     dbProjects && dbProjects.length > 0 ? dbProjects : projects;
   projectsList.sort((a, b) => {
-    const sA = parseInt(a.serial) || Number.MAX_SAFE_INTEGER;
-    const sB = parseInt(b.serial) || Number.MAX_SAFE_INTEGER;
+    const sA = a.serial ? parseInt(a.serial) : 0;
+    const sB = b.serial ? parseInt(b.serial) : 0;
     return sA - sB;
   });
 
