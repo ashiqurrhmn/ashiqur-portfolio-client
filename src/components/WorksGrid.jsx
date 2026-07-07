@@ -12,32 +12,37 @@ export default function WorksGrid({ projectsList }) {
   const [activeModal, setActiveModal] = useState(null); // 'search', 'filter', or null
 
   // Extract unique types/categories dynamically
-  const types = ["All", ...Array.from(
-    new Set(
-      projectsList.map((p) => {
-        if (p.type) return p.type;
-        if (p.category) return p.category;
-        const techs = typeof (p.technologies || p.tags) === "string" 
-           ? (p.technologies || p.tags).split(",") 
-           : p.technologies || p.tags || [];
-        return techs.length > 0 ? techs[0].trim() : "Other";
-      })
-    )
-  ).filter(Boolean)];
+  const types = [
+    "All",
+    ...Array.from(
+      new Set(
+        projectsList.map((p) => {
+          if (p.type) return p.type;
+          if (p.category) return p.category;
+          const techs =
+            typeof (p.technologies || p.tags) === "string"
+              ? (p.technologies || p.tags).split(",")
+              : p.technologies || p.tags || [];
+          return techs.length > 0 ? techs[0].trim() : "Other";
+        }),
+      ),
+    ).filter(Boolean),
+  ];
 
   // Filter projects based on search and type
   const filteredProjects = projectsList.filter((project) => {
-    const searchMatch = 
-      project.title?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      project.description?.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    const searchMatch =
+      project.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      project.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       project.summary?.toLowerCase().includes(searchTerm.toLowerCase());
-      
+
     let pType = project.type || project.category;
     if (!pType) {
-        const techs = typeof (project.technologies || project.tags) === "string" 
-           ? (project.technologies || p.tags).split(",") 
-           : project.technologies || project.tags || [];
-        pType = techs.length > 0 ? techs[0].trim() : "Other";
+      const techs =
+        typeof (project.technologies || project.tags) === "string"
+          ? (project.technologies || p.tags).split(",")
+          : project.technologies || project.tags || [];
+      pType = techs.length > 0 ? techs[0].trim() : "Other";
     }
     const typeMatch = selectedType === "All" || pType === selectedType;
 
@@ -56,16 +61,32 @@ export default function WorksGrid({ projectsList }) {
   });
 
   const leftProjects = col1;
-  const rightProjects = [...col2, ...col3];
+  // Interleave col2 and col3 so CSS columns-2 renders them in paired rows (2,3 | 5,6 | 8,9...)
+  const rightProjects = [];
+  const maxLen = Math.max(col2.length, col3.length);
+  for (let i = 0; i < maxLen; i++) {
+    if (i < col2.length) rightProjects.push(col2[i]);
+    if (i < col3.length) rightProjects.push(col3[i]);
+  }
 
   const renderCardContent = (project, slug) => (
     <div className="project-item shadow-box group relative overflow-hidden h-full">
       <Link className="overlay-link z-30" href={`/works/${slug}`} />
-      <Image src="/images/bg1.png" alt="BG" className="bg-img" width={600} height={400} />
+      <Image
+        src="/images/bg1.png"
+        alt="BG"
+        className="bg-img"
+        width={600}
+        height={400}
+      />
       <div className="project-img relative overflow-hidden">
         <Image
           className="main-img transition-transform duration-500 group-hover:scale-105"
-          src={project.image || project.photo || "/images/projects/project-1/project-banner-1.jpg"}
+          src={
+            project.image ||
+            project.photo ||
+            "/images/projects/project-1/project-banner-1.jpg"
+          }
           alt={project.title}
           width={600}
           height={400}
@@ -84,7 +105,9 @@ export default function WorksGrid({ projectsList }) {
           </p>
           <div className="flex flex-wrap gap-1 sm:gap-2 mt-3 relative z-20 flex">
             {(typeof (project.technologies || project.tags) === "string"
-              ? (project.technologies || project.tags).split(",").map((t) => t.trim())
+              ? (project.technologies || project.tags)
+                  .split(",")
+                  .map((t) => t.trim())
               : project.technologies || project.tags || []
             )
               .slice(0, 4)
@@ -115,52 +138,68 @@ export default function WorksGrid({ projectsList }) {
             {searchTerm && (
               <span className="bg-[#00f7ff]/10 text-[#00f7ff] border border-[#00f7ff]/20 px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1">
                 Search: {searchTerm}
-                <X className="w-3 h-3 cursor-pointer" onClick={() => setSearchTerm("")} />
+                <X
+                  className="w-3 h-3 cursor-pointer"
+                  onClick={() => setSearchTerm("")}
+                />
               </span>
             )}
             {selectedType !== "All" && (
               <span className="bg-[#00f7ff]/10 text-[#00f7ff] border border-[#00f7ff]/20 px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1">
                 Filter: {selectedType}
-                <X className="w-3 h-3 cursor-pointer" onClick={() => setSelectedType("All")} />
+                <X
+                  className="w-3 h-3 cursor-pointer"
+                  onClick={() => setSelectedType("All")}
+                />
               </span>
             )}
           </div>
-          
-          <button 
-            onClick={() => setActiveModal('search')} 
+
+          <button
+            onClick={() => setActiveModal("search")}
             className="p-3 bg-[#111113] border border-white/10 rounded-full hover:bg-white/5 transition-colors shadow-lg group relative"
             title="Search Projects"
           >
             <Search className="w-5 h-5 text-gray-300 group-hover:text-white transition-colors" />
           </button>
-          <button 
-            onClick={() => setActiveModal('filter')} 
+          <button
+            onClick={() => setActiveModal("filter")}
             className="p-3 bg-[#111113] border border-white/10 rounded-full hover:bg-white/5 transition-colors shadow-lg group relative"
             title="Filter by Type"
           >
             <Filter className="w-5 h-5 text-gray-300 group-hover:text-white transition-colors" />
-            {selectedType !== "All" && <span className="absolute top-0 right-0 w-3 h-3 bg-[#00f7ff] rounded-full border-2 border-[#111113]"></span>}
+            {selectedType !== "All" && (
+              <span className="absolute top-0 right-0 w-3 h-3 bg-[#00f7ff] rounded-full border-2 border-[#111113]"></span>
+            )}
           </button>
         </div>
       </FadeInBox>
 
       {/* Popups / Modals */}
       {activeModal && (
-        <div className="fixed inset-0 z-[100] flex items-start justify-center pt-32 p-4 bg-black/80 backdrop-blur-md transition-opacity" onClick={() => setActiveModal(null)}>
-          <div 
-            className="bg-[#0a0a0b]/95 border border-[#00f7ff]/20 rounded-3xl w-full max-w-sm p-6 shadow-[0_0_50px_rgba(0,247,255,0.1)] relative transform transition-all scale-100 opacity-100 animate-in fade-in slide-in-from-top-10 duration-300" 
-            onClick={e => e.stopPropagation()}
+        <div
+          className="fixed inset-0 z-[100] flex items-start justify-center pt-32 p-4 bg-black/80 backdrop-blur-md transition-opacity"
+          onClick={() => setActiveModal(null)}
+        >
+          <div
+            className="bg-[#0a0a0b]/95 border border-[#00f7ff]/20 rounded-3xl w-full max-w-sm p-6 shadow-[0_0_50px_rgba(0,247,255,0.1)] relative transform transition-all scale-100 opacity-100 animate-in fade-in slide-in-from-top-10 duration-300"
+            onClick={(e) => e.stopPropagation()}
           >
             {/* Glowing accent at the top */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1/2 h-1 bg-gradient-to-r from-transparent via-[#00f7ff] to-transparent opacity-50 rounded-full"></div>
 
-            <button onClick={() => setActiveModal(null)} className="absolute top-5 right-5 text-gray-500 hover:text-white hover:rotate-90 transition-all duration-300">
+            <button
+              onClick={() => setActiveModal(null)}
+              className="absolute top-5 right-5 text-gray-500 hover:text-white hover:rotate-90 transition-all duration-300"
+            >
               <X className="w-5 h-5" />
             </button>
-            
-            {activeModal === 'search' && (
+
+            {activeModal === "search" && (
               <div>
-                <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 mb-6">Search Projects</h3>
+                <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 mb-6">
+                  Search Projects
+                </h3>
                 <div className="relative group">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#00f7ff] group-focus-within:scale-110 transition-transform" />
                   <input
@@ -172,26 +211,31 @@ export default function WorksGrid({ projectsList }) {
                     className="w-full pl-12 pr-5 py-3 bg-[#111113] border border-white/5 rounded-xl text-white focus:outline-none focus:border-[#00f7ff]/50 focus:shadow-[0_0_20px_rgba(0,247,255,0.1)] transition-all"
                   />
                 </div>
-                <button 
-                  onClick={() => setActiveModal(null)} 
+                <button
+                  onClick={() => setActiveModal(null)}
                   className="mt-6 w-full py-3 bg-gradient-to-r from-[#00f7ff]/20 to-blue-500/10 border border-[#00f7ff]/40 text-[#00f7ff] font-bold rounded-xl hover:from-[#00f7ff]/30 hover:to-blue-500/20 transition-all shadow-[inset_0_0_20px_rgba(0,247,255,0.1)] hover:shadow-[0_0_20px_rgba(0,247,255,0.2)] transform hover:-translate-y-1"
                 >
                   Show Results
                 </button>
               </div>
             )}
-            
-            {activeModal === 'filter' && (
+
+            {activeModal === "filter" && (
               <div>
-                <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 mb-6">Filter by Type</h3>
+                <h3 className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400 mb-6">
+                  Filter by Type
+                </h3>
                 <div className="flex flex-col gap-2 max-h-[50vh] overflow-y-auto custom-scrollbar pr-2">
-                  {types.map(type => (
+                  {types.map((type) => (
                     <button
                       key={type}
-                      onClick={() => { setSelectedType(type); setActiveModal(null); }}
+                      onClick={() => {
+                        setSelectedType(type);
+                        setActiveModal(null);
+                      }}
                       className={`text-left px-5 py-3 rounded-xl font-medium tracking-wide transition-all duration-300 uppercase text-xs ${
-                        selectedType === type 
-                          ? "bg-gradient-to-r from-[#00f7ff]/20 to-blue-500/10 text-[#00f7ff] border border-[#00f7ff]/40 shadow-[inset_0_0_20px_rgba(0,247,255,0.1)] transform scale-[1.02]" 
+                        selectedType === type
+                          ? "bg-gradient-to-r from-[#00f7ff]/20 to-blue-500/10 text-[#00f7ff] border border-[#00f7ff]/40 shadow-[inset_0_0_20px_rgba(0,247,255,0.1)] transform scale-[1.02]"
                           : "bg-[#111113] text-gray-400 hover:text-white hover:bg-[#1a1a1c] border border-white/5 hover:border-white/20"
                       }`}
                     >
@@ -207,8 +251,16 @@ export default function WorksGrid({ projectsList }) {
 
       {filteredProjects.length === 0 ? (
         <div className="text-center py-20 bg-[#111113] border border-white/5 rounded-3xl">
-          <p className="text-gray-400 text-lg">No projects match your criteria.</p>
-          <button onClick={() => { setSearchTerm(""); setSelectedType("All"); }} className="mt-4 text-[#00f7ff] hover:underline">
+          <p className="text-gray-400 text-lg">
+            No projects match your criteria.
+          </p>
+          <button
+            onClick={() => {
+              setSearchTerm("");
+              setSelectedType("All");
+            }}
+            className="mt-4 text-[#00f7ff] hover:underline"
+          >
             Clear filters
           </button>
         </div>
@@ -254,29 +306,33 @@ export default function WorksGrid({ projectsList }) {
           <div className="flex flex-row gap-4 md:hidden">
             {/* Mobile Left Column */}
             <div className="w-1/2 flex flex-col gap-4">
-              {filteredProjects.filter((_, i) => i % 2 === 0).map((project, index) => {
-                const slug = project.slug || project.id || index;
-                return (
-                  <div key={slug} className="min-w-0">
-                    <FadeInBox delay={0.1 + (index % 10) * 0.1}>
-                      {renderCardContent(project, slug)}
-                    </FadeInBox>
-                  </div>
-                );
-              })}
+              {filteredProjects
+                .filter((_, i) => i % 2 === 0)
+                .map((project, index) => {
+                  const slug = project.slug || project.id || index;
+                  return (
+                    <div key={slug} className="min-w-0">
+                      <FadeInBox delay={0.1 + (index % 10) * 0.1}>
+                        {renderCardContent(project, slug)}
+                      </FadeInBox>
+                    </div>
+                  );
+                })}
             </div>
             {/* Mobile Right Column */}
             <div className="w-1/2 flex flex-col gap-4">
-              {filteredProjects.filter((_, i) => i % 2 === 1).map((project, index) => {
-                const slug = project.slug || project.id || index;
-                return (
-                  <div key={slug} className="min-w-0">
-                    <FadeInBox delay={0.1 + (index % 10) * 0.1}>
-                      {renderCardContent(project, slug)}
-                    </FadeInBox>
-                  </div>
-                );
-              })}
+              {filteredProjects
+                .filter((_, i) => i % 2 === 1)
+                .map((project, index) => {
+                  const slug = project.slug || project.id || index;
+                  return (
+                    <div key={slug} className="min-w-0">
+                      <FadeInBox delay={0.1 + (index % 10) * 0.1}>
+                        {renderCardContent(project, slug)}
+                      </FadeInBox>
+                    </div>
+                  );
+                })}
             </div>
           </div>
 
@@ -337,22 +393,24 @@ export default function WorksGrid({ projectsList }) {
                   </FadeInBox>
                 </div>
 
-              {/* Pair rows */}
-              <div className="columns-2 gap-4 sm:gap-6">
-                {rightProjects.map((project, index) => {
-                  const slug = project.slug || project.id || `right-${index}`;
-                  return (
-                    <div key={slug} className="break-inside-avoid mb-4 md:mb-6">
-                      <FadeInBox delay={0.2 + index * 0.1}>
-                        {renderCardContent(project, slug)}
-                      </FadeInBox>
-                    </div>
-                  );
-                })}
+                {/* Paired rows */}
+                <div className="grid grid-cols-2 gap-4 sm:gap-6">
+                  {rightProjects.map((project, index) => {
+                    const slug = project.slug || project.id || `right-${index}`;
+                    return (
+                      <div
+                        key={slug}
+                      >
+                        <FadeInBox delay={0.2 + index * 0.1}>
+                          {renderCardContent(project, slug)}
+                        </FadeInBox>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
         </>
       )}
     </div>
