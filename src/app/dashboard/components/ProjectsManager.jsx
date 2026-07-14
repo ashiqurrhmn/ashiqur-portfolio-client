@@ -202,42 +202,112 @@ export default function ProjectsManager({ projects: initialProjects }) {
               />
             </div>
 
-            <div className="space-y-3 md:col-span-2">
-              <label className="text-sm font-medium text-gray-300 ml-1">Key Features</label>
-              {(Array.isArray(currentProject?.features) ? currentProject.features : []).map((feature, idx) => (
-                <div key={idx} className="flex items-center gap-3">
-                  <input
-                    type="text"
-                    value={feature}
-                    onChange={(e) => {
-                      const newFeatures = [...(currentProject?.features || [])];
-                      newFeatures[idx] = e.target.value;
-                      setCurrentProject({ ...currentProject, features: newFeatures });
-                    }}
-                    placeholder="Enter a key feature"
-                    className="flex-1 bg-[#1a1a1c] border border-white/5 rounded-xl p-3 text-white focus:outline-none focus:border-[#00f7ff]/50 focus:shadow-[0_0_15px_rgba(0,247,255,0.1)] transition-all"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const newFeatures = currentProject.features.filter((_, i) => i !== idx);
-                      setCurrentProject({ ...currentProject, features: newFeatures });
-                    }}
-                    className="p-3 text-red-400 hover:text-red-300 hover:bg-red-400/10 rounded-xl transition-colors"
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))}
+            <div className="space-y-4 md:col-span-2">
+              <label className="text-sm font-medium text-gray-300 ml-1 mb-3">Key Features</label>
+             
+              
+              {(Array.isArray(currentProject?.features) ? currentProject.features : []).map((feature, idx) => {
+                // Support both old flat string format and new object format
+                const isObject = typeof feature === 'object' && feature !== null;
+                const featureTitle = isObject ? (feature.title || "") : (typeof feature === 'string' ? feature : "");
+                const featurePoints = isObject ? (Array.isArray(feature.points) ? feature.points : []) : [];
+
+                return (
+                  <div key={idx} className="bg-[#111113] border border-white/5 rounded-2xl overflow-hidden group/card hover:border-[#00f7ff]/20 transition-all duration-300">
+                    {/* Feature Card Header */}
+                    <div className="flex items-center gap-3 p-4 border-b border-white/5 bg-white/[0.02]">
+                      <div className="flex-1 flex items-center gap-3">
+                        <input
+                          type="text"
+                          value={featureTitle}
+                          onChange={(e) => {
+                            const newFeatures = [...(currentProject?.features || [])];
+                            if (isObject) {
+                              newFeatures[idx] = { ...feature, title: e.target.value };
+                            } else {
+                              newFeatures[idx] = { title: e.target.value, points: [] };
+                            }
+                            setCurrentProject({ ...currentProject, features: newFeatures });
+                          }}
+                          placeholder="Feature Title (e.g. Authentication & Authorization)"
+                          className="flex-1 bg-transparent border-none text-white font-semibold text-base focus:outline-none placeholder:text-gray-600"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newFeatures = currentProject.features.filter((_, i) => i !== idx);
+                          setCurrentProject({ ...currentProject, features: newFeatures });
+                        }}
+                        className="p-2 text-red-400/60 hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors"
+                        title="Remove feature section"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                      </button>
+                    </div>
+
+                    {/* Bullet Points */}
+                    <div className="p-4 space-y-2">
+                      {featurePoints.map((point, pointIdx) => (
+                        <div key={pointIdx} className="flex items-start gap-2 group/point">
+                          <span className="text-[#00f7ff]/50 mt-3 text-xs select-none">•</span>
+                          <input
+                            type="text"
+                            value={point}
+                            onChange={(e) => {
+                              const newFeatures = [...(currentProject?.features || [])];
+                              const newPoints = [...featurePoints];
+                              newPoints[pointIdx] = e.target.value;
+                              newFeatures[idx] = { ...newFeatures[idx], title: featureTitle, points: newPoints };
+                              setCurrentProject({ ...currentProject, features: newFeatures });
+                            }}
+                            placeholder="Describe this feature point..."
+                            className="flex-1 bg-[#1a1a1c] border border-white/5 rounded-lg px-3 py-2 text-sm text-gray-300 focus:outline-none focus:border-[#00f7ff]/30 focus:text-white transition-all placeholder:text-gray-600"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const newFeatures = [...(currentProject?.features || [])];
+                              const newPoints = featurePoints.filter((_, i) => i !== pointIdx);
+                              newFeatures[idx] = { ...newFeatures[idx], title: featureTitle, points: newPoints };
+                              setCurrentProject({ ...currentProject, features: newFeatures });
+                            }}
+                            className="mt-1.5 p-1 text-red-400/40 hover:text-red-400 rounded transition-colors opacity-0 group-hover/point:opacity-100"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newFeatures = [...(currentProject?.features || [])];
+                          const newPoints = [...featurePoints, ""];
+                          if (isObject) {
+                            newFeatures[idx] = { ...feature, points: newPoints };
+                          } else {
+                            newFeatures[idx] = { title: featureTitle, points: newPoints };
+                          }
+                          setCurrentProject({ ...currentProject, features: newFeatures });
+                        }}
+                        className="text-[#00f7ff]/60 text-xs hover:text-[#00f7ff] transition-colors flex items-center gap-1.5 mt-1 ml-4"
+                      >
+                        <span className="text-base leading-none">+</span> Add bullet point
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+
               <button
                 type="button"
                 onClick={() => {
                   const currentFeatures = Array.isArray(currentProject?.features) ? currentProject.features : [];
-                  setCurrentProject({ ...currentProject, features: [...currentFeatures, ""] });
+                  setCurrentProject({ ...currentProject, features: [...currentFeatures, { title: "", points: [""] }] });
                 }}
-                className="text-[#00f7ff] text-sm hover:underline mt-2 inline-block"
+                className="w-full py-3 border-2 border-dashed border-white/10 rounded-2xl text-[#00f7ff] text-sm hover:border-[#00f7ff]/30 hover:bg-[#00f7ff]/5 transition-all flex items-center justify-center gap-2"
               >
-                + Add Feature
+                <span className="text-lg leading-none">+</span> Add Feature Section
               </button>
             </div>
 

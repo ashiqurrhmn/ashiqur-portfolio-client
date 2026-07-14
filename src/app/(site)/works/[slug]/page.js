@@ -182,31 +182,60 @@ export default async function WorkDetailsPage({ params }) {
               </h2>
               {Array.isArray(project.features) ? (
                 <div className="flex flex-col gap-4">
-                  {project.features.map((feature, i) => (
-                    <div key={i} className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-white/5 to-white/[0.01] border border-white/10 p-5 hover:border-[#00f7ff]/30 transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,247,255,0.05)] hover:-translate-y-1">
-                      {/* Left Accent Border */}
-                      <div className="absolute top-0 left-0 w-1 h-full bg-[#00f7ff]/40 group-hover:bg-[#00f7ff] transition-colors"></div>
-                      
-                      <div className="flex gap-4">
-                        {/* Animated Checkmark */}
-                        <div className="mt-0.5 flex-shrink-0 w-6 h-6 rounded-full bg-[#00f7ff]/10 flex items-center justify-center text-[#00f7ff] group-hover:scale-110 transition-transform">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                        </div>
-                        
-                        {/* Feature Text */}
-                        <div className="text-sm leading-relaxed text-gray-300 font-light">
-                          {feature.includes('-') ? (
-                            <>
-                              <span className="text-white font-medium block mb-1 text-base">{feature.split('-')[0].trim()}</span>
-                              <span className="opacity-80">{feature.substring(feature.indexOf('-') + 1).trim()}</span>
-                            </>
-                          ) : (
-                            <span className="opacity-90 text-white">{feature}</span>
+                  {project.features.map((feature, i) => {
+                    const isObject = typeof feature === 'object' && feature !== null;
+
+                    if (isObject) {
+                      // New structured format: { title, points }
+                      return (
+                        <div key={i} className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-white/5 to-white/[0.01] border border-white/10 p-5 hover:border-[#00f7ff]/30 transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,247,255,0.05)] hover:-translate-y-1">
+                          {/* Left Accent Border */}
+                          <div className="absolute top-0 left-0 w-1 h-full bg-[#00f7ff]/40 group-hover:bg-[#00f7ff] transition-colors"></div>
+                          
+                          {/* Feature Title */}
+                          {feature.title && (
+                            <h3 className="text-white font-semibold text-base mb-3 ml-4">{feature.title}</h3>
+                          )}
+                          
+                          {/* Bullet Points */}
+                          {Array.isArray(feature.points) && feature.points.length > 0 && (
+                            <ul className="space-y-2 ml-4">
+                              {feature.points.filter(p => p && p.trim()).map((point, j) => (
+                                <li key={j} className="flex items-start gap-3 text-sm leading-relaxed text-gray-300 font-light">
+                                  <span className="text-[#00f7ff] mt-1 flex-shrink-0">•</span>
+                                  <span className="opacity-90" dangerouslySetInnerHTML={{
+                                    __html: point.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-medium">$1</strong>')
+                                  }} />
+                                </li>
+                              ))}
+                            </ul>
                           )}
                         </div>
+                      );
+                    }
+
+                    // Old flat string format (backward compatibility)
+                    return (
+                      <div key={i} className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-white/5 to-white/[0.01] border border-white/10 p-5 hover:border-[#00f7ff]/30 transition-all duration-300 hover:shadow-[0_0_20px_rgba(0,247,255,0.05)] hover:-translate-y-1">
+                        {/* Left Accent Border */}
+                        <div className="absolute top-0 left-0 w-1 h-full bg-[#00f7ff]/40 group-hover:bg-[#00f7ff] transition-colors"></div>
+                        
+                        <div className="ml-4">
+                          {/* Feature Text */}
+                          <div className="text-sm leading-relaxed text-gray-300 font-light">
+                            {feature.includes('-') ? (
+                              <>
+                                <span className="text-white font-medium block mb-1 text-base">{feature.split('-')[0].trim()}</span>
+                                <span className="opacity-80">{feature.substring(feature.indexOf('-') + 1).trim()}</span>
+                              </>
+                            ) : (
+                              <span className="opacity-90 text-white">{feature}</span>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <p className="text-white opacity-80 leading-relaxed text-base whitespace-pre-line">
