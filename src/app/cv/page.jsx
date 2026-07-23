@@ -222,7 +222,9 @@ export default function CvPage() {
               className="info_more-btn"
               onClick={() => setContactsOpen((v) => !v)}
               aria-expanded={contactsOpen}
-              aria-label={contactsOpen ? "Hide contact details" : "Show contact details"}
+              aria-label={
+                contactsOpen ? "Hide contact details" : "Show contact details"
+              }
             >
               <span>Show Contacts</span>
               <ChevronDown />
@@ -398,7 +400,9 @@ export default function CvPage() {
                         <Icon size={34} className="text-[#00f7ff]" />
                       </div>
                       <div className="service-content-box text-center md:text-left">
-                        <h4 className="h4 service-item-title text-center md:text-left">{s.title}</h4>
+                        <h4 className="h4 service-item-title text-center md:text-left">
+                          {s.title}
+                        </h4>
                         <p className="service-item-text text-center md:text-left">
                           {s.text}
                         </p>

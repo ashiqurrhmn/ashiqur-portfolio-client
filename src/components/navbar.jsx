@@ -9,6 +9,7 @@ import { verifyDashboardPin } from "../app/actions";
 const navLinks = [
   { name: "Home", path: "/" },
   { name: "About", path: "/about" },
+  { name: "Skills", path: "/skills" },
   { name: "Works", path: "/works" },
   { name: "Contact", path: "/contact" },
 ];
