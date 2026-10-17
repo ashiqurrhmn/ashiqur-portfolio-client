@@ -4,9 +4,27 @@ import NextTopLoader from "nextjs-toploader";
 
 const inter = Inter({ subsets: ["latin"], weight: ["100", "200", "300", "400", "500", "600", "700", "800"] });
 
+/** @type {import('next').Metadata} */
 export const metadata = {
-  title: "Md. Ashiqur Rahman - Portfolio",
-  description: "Personal Portfolio of Md. Ashiqur Rahman",
+  metadataBase: new URL("https://ashiqur.me"),
+  title: "Ashiqur Rahman | Full Stack Developer",
+  description:
+    "Explore Ashiqur Rahman's portfolio, full stack projects, and skills in React, Next.js, Node.js, and MongoDB.",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title: "Ashiqur Rahman | Full Stack Developer",
+    description:
+      "Explore my software development projects and technical skills.",
+    url: "https://ashiqur.me",
+    siteName: "Ashiqur Rahman Portfolio",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }) {
