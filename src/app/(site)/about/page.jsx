@@ -258,7 +258,7 @@ export default async function About() {
                 height={400}
               />
               <Image
-                src="/assets/logo1.png"
+                src="/assets/logo-1.png"
                 alt="Sign"
                 className="sign"
                 width={100}

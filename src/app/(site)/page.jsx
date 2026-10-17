@@ -142,7 +142,7 @@ export default async function Home() {
                       height={400}
                     />
                     <Image
-                      src="/assets/logo1.png"
+                      src="/assets/logo-1.png"
                       alt="Logo"
                       className="sign-img"
                       width={100}
